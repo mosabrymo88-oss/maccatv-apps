@@ -1,0 +1,17 @@
+{
+  "repository": {
+    "id": "io.github.mosabrymo88-oss.maccatv-apps",
+    "name": "mosabrymo88-oss's Tizen apps",
+    "maintainer": "mosabrymo88-oss",
+    "homepage": "https://github.com/mosabrymo88-oss/maccatv-apps"
+  },
+  "providers": [
+    {
+      "id": "macca-tv",
+      "category": "tools",
+      "url": "mosabrymo88-oss/macca-tv",
+      "displayName": "MaccaTv",
+      "source_url": "https://github.com/mosabrymo88-oss/macca-tv"
+    }
+  ]
+}
