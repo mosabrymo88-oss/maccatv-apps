@@ -153,6 +153,9 @@ jobs:
             echo "Your page with both, and the list of apps: $SITE/"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Add the simulator page
+        run: cp simulator.html _site/simulator.html
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
