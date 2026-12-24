@@ -2210,5 +2210,56 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
 </script>
 <div id="simrot"><div><b>لفّ الموبايل بالعرض</b>المحاكي بيشتغل زي التطبيق بالظبط — لفّ الشاشة وهو هيملاها.</div></div>
+
+<script>
+/* ---- simulator only: explain a browser-level connection failure ---- */
+(function(){
+  var MSG_NET='تعذّر الاتصال بالسيرفر', MSG_TIMEOUT='انتهت مهلة الاتصال', MSG_AUTH='بيانات الدخول غير صحيحة';
+  var box=null, busy=false, last='';
+  function panel(){
+    if (box && box.parentNode) return box;
+    var m=document.getElementById('login-msg');
+    if (!m || !m.parentNode) return null;
+    box=document.createElement('div');
+    box.id='simdiag';
+    box.style.cssText='margin-top:14px;padding:14px 18px;border-radius:14px;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.28);color:#ffe9a8;font-size:24px;line-height:1.65;text-align:right;display:none';
+    m.parentNode.appendChild(box);
+    return box;
+  }
+  function show(html){ var b=panel(); if(!b) return; b.innerHTML=html; b.style.display='block'; }
+  function clear(){ if(box) box.style.display='none'; }
+  function raw(){ var el=document.getElementById('in-server'); return el?(el.value||'').trim():''; }
+  function norm(s){ s=String(s||'').trim(); if(!s) return ''; if(!/^https?:\/\//i.test(s)) s='http://'+s; return s.replace(/\/+$/,''); }
+  function isHttp(s){ return /^http:\/\//i.test(s); }
+  function diagnose(){
+    var s=norm(raw()); if(!s) return;
+    if (location.protocol==='https:' && isHttp(s)) {
+      show('<b>ده مش خطأ في بياناتك.</b><br>الصفحة دي مفتوحة على <span dir="ltr">https</span>، والمتصفح بيمنعها إنها تتصل بسيرفر <span dir="ltr">http</span>. قيد أمان في المتصفح نفسه.<br>افتح ملف المحاكي من «التنزيلات» في كروم (مش من اللينك)، أو جرّب التطبيق على الموبايل.');
+      return;
+    }
+    if (busy) return;
+    busy=true;
+    fetch(s+'/player_api.php?username=x&password=x',{mode:'no-cors',cache:'no-store'})
+      .then(function(){ show('السيرفر رد، بس المتصفح رفض يقرأ الرد (CORS). يعني بياناتك غالبًا صح والمشكلة في المتصفح مش فيها. جرّب ملف المحاكي من التنزيلات، أو التطبيق على الموبايل.'); })
+      .catch(function(){ show('المتصفح ماقدر يوصل للسيرفر خالص من هنا (شبكة أو منع من المتصفح). جرّب ملف المحاكي من التنزيلات، أو التطبيق على الموبايل — التطبيق بيوصل عادي.'); })
+      .then(function(){ busy=false; });
+  }
+  setInterval(function(){
+    var m=document.getElementById('login-msg'); if(!m) return;
+    var t=(m.textContent||''); if(t===last) return; last=t;
+    if (t.indexOf(MSG_NET)>=0 || t.indexOf(MSG_TIMEOUT)>=0) diagnose();
+    else if (t.indexOf(MSG_AUTH)>=0) show('لو بياناتك متأكدة إنها صح، فالمتصفح هو اللي بيمنع الاتصال بالسيرفر — مش البيانات. جرّب التطبيق على الموبايل.');
+    else if (t.indexOf('✓')===0) clear();
+  }, 400);
+  document.addEventListener('click', function(ev){
+    var t=ev.target;
+    while(t && t!==document.body){ if(t.id==='btn-login'||t.id==='btn-test') break; t=t.parentNode; }
+    if(!t || t===document.body) return;
+    var s=norm(raw());
+    if (location.protocol==='https:' && isHttp(s)) diagnose();
+  }, true);
+})();
+</script>
+
 </body>
 </html>
